@@ -11,6 +11,10 @@ services:
       interval: 5s
       timeout: 30s
       retries: 5
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
 
   web:
     build: ./
@@ -30,6 +34,15 @@ services:
       interval: 5s
       timeout: 30s
       retries: 5
+    networks:
+      - frontend
+      - backend
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   scanner:
     image: leakscan-api
     command: ["scan"]
@@ -43,6 +56,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   pgdata:
+
+networks:
+  frontend:
+  backend:
+    internal: true
