@@ -65,7 +65,7 @@ services:
     security_opt:
       - no-new-privileges:true
     tmpfs:
-      - /tmp
+      - /tmp:size=512m
 
 volumes:
   pgdata:
