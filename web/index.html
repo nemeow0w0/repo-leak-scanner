@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repo Leak Scanner</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Repo Leak Scanner</h1>
+    <p id="summary" role="status">กำลังโหลด</p>
+
+    <h2>รหัสที่อาจหลุด</h2>
+    <p class="note">ระบบไม่เก็บตัวรหัสไว้ เปิดดูของจริงได้จาก commit ใน repo</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="ตารางรหัสที่อาจหลุด">
+      <table>
+        <thead><tr><th>Repo</th><th>ชนิด</th><th>ไฟล์</th><th>Commit</th><th>เจอครั้งแรก</th></tr></thead>
+        <tbody id="findings"></tbody>
+      </table>
+    </div>
+
+    <h2>รอบสแกนล่าสุด</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="ตารางรอบสแกน">
+      <table>
+        <thead><tr><th>เวลา</th><th>Repo</th><th>สถานะ</th><th>เจอ</th><th>ใหม่</th><th>ข้อผิดพลาด</th></tr></thead>
+        <tbody id="scans"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
