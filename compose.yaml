@@ -64,6 +64,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /tmp
 
 volumes:
   pgdata:
