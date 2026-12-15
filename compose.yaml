@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:18.7-alpine3.24
+    environment:
+      POSTGRES_USER: leakscan
+      POSTGRES_PASSWORD: ${PG_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leakscan"]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+
+  web:
+    build: ./
+    image: leakscan-api
+    environment:
+      PGHOST: db
+      PGUSER: leakscan
+      PGPASSWORD: ${PG_PASS:?set PG_PASS in .env}
+      PGDATABASE: leakscan
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8091:8080"
+    healthcheck:
+      test: ["CMD", "/services/repo-leak-scanner health"]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+  scanner:
+    image: leakscan-api
+    command: ["scan"]
+    profiles: ["scan"]
+    environment:
+      PGHOST: db
+      PGUSER: leakscan
+      PGPASSWORD: ${PG_PASS:?set PG_PASS in .env}
+      PGDATABASE: leakscan
+      REPOS: https://github.com/gitleaks/fake-leaks,https://github.com/nemeow0w0/shortlink
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
