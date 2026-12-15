@@ -119,6 +119,7 @@ func scanAndSave(ctx context.Context, pool *pgxpool.Pool, repo string, timeout t
 	scanCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	started := time.Now()
+	slog.Info("scanning", "repo", repo, "timeout", timeout.String()) // repo ใหญ่ใช้เวลาเป็นนาที ต้องบอกว่ายังทำงานอยู่
 	found, err := scanRepo(scanCtx, repo)
 	newFound := 0
 	if err == nil {

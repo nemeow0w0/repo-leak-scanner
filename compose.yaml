@@ -26,7 +26,7 @@ services:
     ports:
       - "127.0.0.1:8091:8080"
     healthcheck:
-      test: ["CMD", "/services/repo-leak-scanner health"]
+      test: ["CMD", "/services/repo-leak-scanner", "health"]
       interval: 5s
       timeout: 30s
       retries: 5
