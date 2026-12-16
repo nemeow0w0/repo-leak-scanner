@@ -1,0 +1,31 @@
+name: Nightly rescan
+
+on:
+    schedule:
+        - cron: "17 19 * * *" # 02:17
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+
+    rescan:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: Verify signature
+              run: |
+                docker run --rm ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769 verify \
+                --certificate-identity=https://github.com/nemeow0w0/repo-leak-scanner/.github/workflows/ci.yaml@refs/heads/main \
+                --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+                ghcr.io/nemeow0w0/repo-leak-scanner:$GITHUB_SHA
+            
+            - name: Trivy scan
+              run: |
+                docker run --rm \
+                aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
+                --severity HIGH,CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                ghcr.io/nemeow0w0/repo-leak-scanner:$GITHUB_SHA
+
