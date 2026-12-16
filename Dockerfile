@@ -19,7 +19,7 @@ RUN CGO_ENABLED=0 go build -ldflags "-X main.version=$VERSION" -o /repo-leak-sca
 
 # ── Run stage ──
 FROM alpine:3.24.4
-RUN apk add --no-cache git 
+RUN apk upgrade --no-cache && apk add --no-cache git 
 COPY --from=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f /usr/bin/gitleaks /usr/bin/gitleaks   
 WORKDIR /services
 
