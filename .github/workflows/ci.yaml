@@ -40,6 +40,7 @@ jobs:
         permissions:
                 contents: read
                 packages: write
+                id-token: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
 
@@ -77,5 +78,14 @@ jobs:
                 docker tag rls:ci ghcr.io/nemeow0w0/repo-leak-scanner:$GITHUB_SHA
                 docker push ghcr.io/nemeow0w0/repo-leak-scanner:$GITHUB_SHA
 
+            - name: Install cosign
+              if: github.event_name == 'push'
+              uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab   # v4.1.4
+              
 
+            - name: Sign image
+              if: github.event_name == 'push'
+              run: |
+                DIGEST=$(docker buildx imagetools inspect ghcr.io/nemeow0w0/repo-leak-scanner:$GITHUB_SHA --format '{{.Manifest.Digest}}')
+                cosign sign --yes ghcr.io/nemeow0w0/repo-leak-scanner@$DIGEST
 
