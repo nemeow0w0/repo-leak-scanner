@@ -12,7 +12,9 @@ COPY scan.go ./
 COPY db.go ./
 COPY discord.go ./
 COPY web/ ./web/
-RUN CGO_ENABLED=0 go build -o /repo-leak-scanner .
+
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -ldflags "-X main.version=$VERSION" -o /repo-leak-scanner .
 
 
 # ── Run stage ──
