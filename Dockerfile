@@ -1,5 +1,5 @@
 # ── Build stage ──
-FROM golang:1.27.4-alpine3.23 AS builder
+FROM golang:1.27.5-alpine3.24 AS builder
 WORKDIR /app
 
 COPY go.mod ./
@@ -17,7 +17,7 @@ ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -ldflags "-X main.version=$VERSION" -o /repo-leak-scanner .
 
 # -- Gitleaks
-FROM  golang:1.27.4-alpine3.23 AS gitleaks
+FROM  golang:1.27.5-alpine3.24 AS gitleaks
 WORKDIR /build 
 RUN go mod init build
 RUN go get \
