@@ -16,11 +16,22 @@ COPY web/ ./web/
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -ldflags "-X main.version=$VERSION" -o /repo-leak-scanner .
 
+# -- Gitleaks
+FROM  golang:1.27.4-alpine3.23 AS gitleaks
+WORKDIR /build 
+RUN go mod init build
+RUN go get \
+    github.com/zricethezav/gitleaks/v8@v8.30.1 \
+    golang.org/x/crypto@v0.62.0 \
+    golang.org/x/text@v0.45.0 \
+    github.com/klauspost/compress@v1.21.0
+
+RUN CGO_ENABLED=0 go build -tags gore2regex -o /gitleaks github.com/zricethezav/gitleaks/v8
 
 # ── Run stage ──
 FROM alpine:3.24.4
 RUN apk upgrade --no-cache && apk add --no-cache git 
-COPY --from=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f /usr/bin/gitleaks /usr/bin/gitleaks   
+COPY --from=gitleaks /gitleaks /usr/bin/gitleaks   
 WORKDIR /services
 
 COPY --from=builder /repo-leak-scanner .

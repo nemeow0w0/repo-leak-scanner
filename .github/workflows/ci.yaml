@@ -48,6 +48,8 @@ jobs:
             - name: Smoke test
               run: |
                 test "$( docker run --rm rls:ci version)" = "$GITHUB_SHA"
+                docker run --rm --entrypoint git rls:ci --version
+                docker run --rm --entrypoint gitleaks rls:ci version
 
             - name: Trivy scan
               run: |
