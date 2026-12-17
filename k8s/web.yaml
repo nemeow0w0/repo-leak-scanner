@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: leakscan
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec: 
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000  #user docker
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault # บล็อก: syscall อันตรายที่ app ปกติไม่จำเป็นต้องใช้:
+      containers:
+        - name: web
+          image: ghcr.io/nemeow0w0/repo-leak-scanner@sha256:68cb7a2766118c7039e426f927ffcae17dd7bb4c4fb8c8f90f3918d1fa6811c2
+          env:
+            - name: PGHOST
+              value: db
+            - name: PGUSER
+              value: leakscan
+            - name: PGDATABASE
+              value: leakscan
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: leakscan
+                  key: PG_PASS
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          readinessProbe:
+            httpGet: 
+              path: /health
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8080
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: leakscan
+spec:
+  selector:
+    app: web
+  ports: 
+    - port: 8080
