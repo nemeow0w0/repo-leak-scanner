@@ -1,0 +1,53 @@
+#include <tunables/global>
+
+# AppArmor profile for the repo-leak-scanner Postgres pod (k8s/db.yaml).
+# It is a copy of the containerd default profile, with one fix:
+# on Ubuntu 26.04 + k3s, processes in the pod get the label
+# "<profile>//&unconfined", so a rule with only "peer=<profile>"
+# does not match, and Postgres processes cannot signal each other.
+#
+# Install on the node (every node that can run the db pod):
+#   sudo cp k8s/apparmor/leakscan-db /etc/apparmor.d/leakscan-db
+#   sudo apparmor_parser -r /etc/apparmor.d/leakscan-db
+
+profile leakscan-db flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  network,
+  capability,
+  file,
+  umount,
+
+  # The host (kubelet, runc) can send signals to stop the container.
+  signal (receive) peer=unconfined,
+  signal (receive) peer=runc,
+  signal (receive) peer=crun,
+
+  # Processes inside this pod can signal each other.
+  # Second line = the fix for the "//&unconfined" label.
+  signal (send,receive) peer=leakscan-db,
+  signal (send,receive) peer=leakscan-db//&unconfined,
+
+  # "ps" inside the pod can read other processes in the same pod.
+  ptrace (trace,read,tracedby,readby) peer=leakscan-db,
+  ptrace (trace,read,tracedby,readby) peer=leakscan-db//&unconfined,
+
+  # Same deny rules as the containerd default profile.
+  deny @{PROC}/* w,
+  deny @{PROC}/{[^1-9],[^1-9][^0-9],[^1-9s][^0-9y][^0-9s],[^1-9][^0-9][^0-9][^0-9/]*}/** w,
+  deny @{PROC}/sys/[^k]** w,
+  deny @{PROC}/sys/kernel/{?,??,[^s][^h][^m]**} w,
+  deny @{PROC}/sysrq-trigger rwklx,
+  deny @{PROC}/kcore rwklx,
+
+  deny mount,
+
+  deny /sys/[^f]*/** wklx,
+  deny /sys/f[^s]*/** wklx,
+  deny /sys/fs/[^c]*/** wklx,
+  deny /sys/fs/c[^g]*/** wklx,
+  deny /sys/fs/cg[^r]*/** wklx,
+  deny /sys/firmware/** rwklx,
+  deny /sys/devices/virtual/powercap/** rwklx,
+  deny /sys/kernel/security/** rwklx,
+}
