@@ -1,0 +1,91 @@
+#step 1 PVC ขอพื้นที่ disk ให้ Postgres (ไม่หายเวลา pod ถูกแทน) 
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pgdata
+  namespace: leakscan
+spec:
+  accessModes: ["ReadWriteOnce"] # ให้ mount ได้ทีละ 1 เครื่อง
+  resources:
+    requests:
+      storage: 1Gi # ขอพื้นที่ 1 GB
+---
+
+# Deployment: db 
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: leakscan
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # ปิดตัวเก่าก่อน แล้วค่อยเปิดตัวใหม่ ห้ามมี 2 ตัวเขียน disk เดียวกัน เดี่ยวข้อมูลพัง
+
+  selector:
+    matchLabels:
+      app: db # ให้ Deployment ดูเฉพาะ pod ที่ติดป้าย db
+  template: 
+    metadata:
+      labels:
+        app: db  # ติดป้ายให้ pod
+      
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 70
+        runAsGroup: 70
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        appArmorProfile:
+          type: Localhost
+          localhostProfile: leakscan-db
+      containers:
+        - name: db
+          image: postgres:18.7-alpine3.24 
+          env:
+            - name: POSTGRES_USER
+              value: leakscan
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:  #  ดึงรหัสมาจาก Secret
+                  name: leakscan
+                  key: PG_PASS
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "leakscan"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: pgdata # ใช้ PVC จากข้อ บน
+---
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: db  
+  namespace: leakscan
+spec:
+  selector:
+    app: db 
+  ports:
+    - port: 5432
