@@ -42,6 +42,8 @@ spec:
                       key: PG_PASS
                 - name: REPOS
                   value: https://github.com/gitleaks/fake-leaks,https://github.com/nemeow0w0/shortlink
+                - name: DISCORD_WEBHOOK_FILE
+                  value: /etc/discord/webhook
               resources:
                 requests:
                   cpu: 100m
@@ -52,6 +54,9 @@ spec:
               volumeMounts:
                 - name: tmp 
                   mountPath: /tmp
+                - name: discord
+                  mountPath: /etc/discord
+                  readOnly: true
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -61,3 +66,6 @@ spec:
             - name: tmp
               emptyDir:
                 sizeLimit: 512Mi
+            - name: discord
+              secret:
+                secretName: discord
