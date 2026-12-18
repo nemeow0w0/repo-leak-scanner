@@ -71,6 +71,7 @@ spec:
               mountPath: /var/lib/postgresql
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
       volumes:
