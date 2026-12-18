@@ -69,14 +69,20 @@ spec:
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql
+            - name: run 
+              mountPath: /run/postgresql
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
       volumes:
         - name: pgdata
           persistentVolumeClaim:
             claimName: pgdata # ใช้ PVC จากข้อ บน
+        - name: run
+          emptyDir:
+            sizeLimit: 16Mi
 ---
 # Service
 apiVersion: v1
