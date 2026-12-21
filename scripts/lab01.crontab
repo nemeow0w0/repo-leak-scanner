@@ -1,0 +1,8 @@
+# lab01 is UTC: Thai time = UTC + 7
+
+PATH=/usr/local/bin:/usr/bin:/bin
+KUBECONFIG=/home/lab01/.kube/config
+S=/home/lab01/app/repo-leak-scanner/scripts
+LOG=/home/lab01/logs/leakscan-cron.log
+0 8 * * * bash $S/check-scanner.sh >> $LOG 2>&1 || bash $S/notify-discord.sh "⚠️ scanner ไม่สำเร็จเกิน 26 ชม. ดู lab01" >> $LOG 2>&1
+10 8 * * * bash $S/backup-db.sh >> $LOG 2>&1 || bash $S/notify-discord.sh "⚠️ backup ไม่สำเร็จ ดู lab01" >> $LOG 2>&1
