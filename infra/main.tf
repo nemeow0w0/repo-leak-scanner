@@ -23,6 +23,14 @@ provider "aws" {
   }
 }
 
+variable "cert_issuer" {
+  type    = string
+  default = "staging"
+  validation {
+    condition     = contains(["staging", "prod"], var.cert_issuer)
+    error_message = "cert_issuer must be staging or prod."
+  }
+}
 
 variable "my_ip" {
   description = "My public IP in CIDR form, e.g. 1.2.3.4/32"
@@ -89,7 +97,7 @@ resource "aws_instance" "server" {
   instance_type               = "t3.small"
   key_name                    = aws_key_pair.lab.key_name
   vpc_security_group_ids      = [aws_security_group.web.id]
-  user_data                   = file("${path.module}/user_data.sh")
+  user_data                   = templatefile("${path.module}/user_data.sh", { cert_issuer = var.cert_issuer })
   user_data_replace_on_change = true
   iam_instance_profile        = aws_iam_instance_profile.server.name
 
