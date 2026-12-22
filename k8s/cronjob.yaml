@@ -4,7 +4,7 @@ metadata:
   name: scanner
   namespace: leakscan
 spec: 
-  schedule: "0 2 * * *"
+  schedule: "0 10 * * *"
   timeZone: "Asia/Bangkok"
   concurrencyPolicy: Forbid
   jobTemplate:
