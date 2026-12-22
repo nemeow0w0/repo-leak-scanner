@@ -26,6 +26,10 @@ until kubectl get nodes 2>/dev/null | grep ' Ready' >/dev/null; do sleep 5; done
 kubectl apply -f k8s/namespace.yaml
 printf '%s' "$(openssl rand -hex 32)" | kubectl create secret generic leakscan -n leakscan --from-file=PG_PASS=/dev/stdin
 
+#  Install AWS CLI
+snap install aws-cli --classic
+/snap/bin/aws ssm get-parameter --region ap-southeast-1 --name /leakscan/discord-webhook --with-decryption --query Parameter.Value --output text | tr -d '\n' | kubectl create secret generic discord -n leakscan --from-file=webhook=/dev/stdin
+
 # apply workloads
 kubectl apply -f k8s/db.yaml
 kubectl apply -f k8s/web.yaml
