@@ -86,6 +86,7 @@ resource "aws_instance" "server" {
   vpc_security_group_ids      = [aws_security_group.web.id]
   user_data                   = file("${path.module}/user_data.sh")
   user_data_replace_on_change = true
+  iam_instance_profile        = aws_iam_instance_profile.server.name
 
   root_block_device {
     volume_size = 20
@@ -94,7 +95,8 @@ resource "aws_instance" "server" {
   }
 
   metadata_options {
-    http_tokens = "required"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
   }
 
   credit_specification {
