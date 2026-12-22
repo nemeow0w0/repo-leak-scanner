@@ -80,10 +80,12 @@ resource "aws_key_pair" "lab" {
 
 
 resource "aws_instance" "server" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.small"
-  key_name               = aws_key_pair.lab.key_name
-  vpc_security_group_ids = [aws_security_group.web.id]
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = "t3.small"
+  key_name                    = aws_key_pair.lab.key_name
+  vpc_security_group_ids      = [aws_security_group.web.id]
+  user_data                   = file("${path.module}/user_data.sh")
+  user_data_replace_on_change = true
 
   root_block_device {
     volume_size = 20
