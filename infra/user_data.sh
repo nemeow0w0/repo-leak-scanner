@@ -28,6 +28,13 @@ printf '%s' "$(openssl rand -hex 32)" | kubectl create secret generic leakscan -
 
 #  Install AWS CLI
 snap install aws-cli --classic
+
+# wait for IAM role
+for _ in $(seq 1 30); do
+  /snap/bin/aws sts get-caller-identity --region ap-southeast-1 >/dev/null 2>&1 && break
+  sleep 10
+done   
+
 /snap/bin/aws ssm get-parameter --region ap-southeast-1 --name /leakscan/discord-webhook --with-decryption --query Parameter.Value --output text | tr -d '\n' | kubectl create secret generic discord -n leakscan --from-file=webhook=/dev/stdin
 
 # apply workloads
