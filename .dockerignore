@@ -4,3 +4,4 @@
 scripts/
 Dockerfile
 .dockerignore
+infra/
